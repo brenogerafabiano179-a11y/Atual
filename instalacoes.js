@@ -1,7 +1,7 @@
 // Instalações: cada cabo de rede, câmera e energia, da origem (rack ou quadro) até o ponto.
 // Rede: rotas das plantas do Projeto R02. Energia: linhas amarelas da folha 1.
 const cenaI=new T.Scene();cenaI.add(new T.AmbientLight('#ffffff',1.6));{const l=new T.DirectionalLight('#ffffff',2);l.position.set(3,8,5);cenaI.add(l)}
-const uT={uPx:{value:.001},uTempo:{value:0},uSel:{value:-1}};
+const uT={uPx:{value:.001},uTempo:{value:0},uSel:{value:-1},uTol:{value:.5}};
 const CORC={rede:'#12d6a4',wifi:'#4f9bff',cftv:'#ff5a5a',elet:'#ffc21a',ded:'#ff8a3c'};
 const TETO=2.82,TETOE=2.76,PISO=-.02;
 // ---- posições das mesas alimentadas por um único ponto
@@ -63,19 +63,35 @@ function tubos(lista,op={}){const a=[],nn=[],e=[],q=[],c=[],K=op.lados||5,cor=ne
     for(const [m,h] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){const E=h?B:A;a.push(E[0]+o[0],E[1]+o[1],E[2]+o[0]);nn.push(...g[m]);const x=h?1:-1;e.push(d.x*x,d.y*x,d.z*x);q.push(L.r,s+(h?l:0),f,L.id);c.push(cor.r,cor.g,cor.b)}}s+=l}}
  const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(a,3));ge.setAttribute('normal',new T.Float32BufferAttribute(nn,3));ge.setAttribute('ext',new T.Float32BufferAttribute(e,3));ge.setAttribute('par',new T.Float32BufferAttribute(q,4));ge.setAttribute('cor',new T.Float32BufferAttribute(c,3));
  const m=new T.ShaderMaterial({uniforms:{...uT,uMin:{value:op.min??.8},uOp:{value:op.op??1},uPul:{value:op.pulso??1}},transparent:(op.op??1)<1,depthWrite:(op.op??1)>=1,toneMapped:false,
-  vertexShader:`attribute vec3 ext,cor;attribute vec4 par;varying vec3 vC,vN;varying vec2 vS;varying float vId;uniform float uPx,uMin,uSel;void main(){float d=-(modelViewMatrix*vec4(position,1.)).z;float sel=(uSel>=0.&&abs(par.w-uSel)<.5)?1.:0.;float r=max(par.x*(1.+sel*.8),d*uPx*(uMin+sel*1.6));vC=cor;vN=normal;vS=par.yz;vId=uSel<0.?.5:sel;vec3 p=position+normal*r+ext*r*.9;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-  fragmentShader:`varying vec3 vC,vN;varying vec2 vS;varying float vId;uniform float uTempo,uOp,uPul;void main(){float l=.62+.38*dot(normalize(vN),normalize(vec3(.3,.85,.42)));float p=fract(vS.x*.16-uTempo*.42+vS.y);vec3 c=vC*l;c=mix(c,vec3(1.),smoothstep(.94,1.,p)*.9*uPul);if(vId<.25)c=mix(vec3(.12,.17,.19),c,.22);gl_FragColor=vec4(c,uOp);
+  vertexShader:`attribute vec3 ext,cor;attribute vec4 par;varying vec3 vC,vN;varying vec2 vS;varying float vId;uniform float uPx,uMin,uSel,uTol;void main(){float d=-(modelViewMatrix*vec4(position,1.)).z;float sel=(uSel>=0.&&abs(par.w-uSel)<uTol)?1.:0.;float r=max(par.x*(1.+sel*.8),d*uPx*(uMin+sel*2.2));vC=cor;vN=normal;vS=par.yz;vId=uSel<0.?.5:sel;vec3 p=position+normal*r+ext*r*.9;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_Position.z-=sel*.6*gl_Position.w*min(1.,.2);}`,
+  fragmentShader:`varying vec3 vC,vN;varying vec2 vS;varying float vId;uniform float uTempo,uOp,uPul;void main(){float l=.62+.38*dot(normalize(vN),normalize(vec3(.3,.85,.42)));float p=fract(vS.x*.16-uTempo*.42+vS.y);vec3 c=vC*l;c=mix(c,vec3(1.),smoothstep(.94,1.,p)*.9*uPul);if(vId<.25)c=mix(vec3(.12,.17,.19),c,.16);else if(vId>.75)c=mix(c,vec3(1.),.35);gl_FragColor=vec4(c,uOp);
   #include <colorspace_fragment>
   }`});const o=new T.Mesh(ge,m);o.frustumCulled=false;return o}
 
+// ---- computadores: um gabinete por posto, cada um com o seu cabo
+const PCS=teclados.map(([x,y,z,r,n])=>{const dx=-Math.sin(r),dz=-Math.cos(r),lx=Math.cos(r),lz=-Math.sin(r),px=x+dx*.2+lx*.42,pz=z+dz*.2+lz*.42;return{x:px,z:pz,n,r,kx:x,kz:z,bx:px+dx*.2,bz:pz+dz*.2,ponto:null}});
+{const pega=(n,x,z,a,c,l,filtro)=>{PCS.filter(p=>p.n==a&&!p.ponto&&(!filtro||filtro(p))).sort((p,q)=>Math.hypot(p.kx-x,p.kz-z)-Math.hypot(q.kx-x,q.kz-z)).slice(0,c).sort((p,q)=>p.kz-q.kz>.5?1:q.kz-p.kz>.5?-1:p.kx-q.kx).forEach((p,i)=>{p.ponto=n;p.i=i;p.c=c;p.local=l;p.fio=n+(i+1)*.01})};
+ const v=REDE.filter(e=>e[4]=='piso'||e[4]=='dados'),so=q=>+/^\d+/.exec(q)[0];
+ v.filter(e=>MESAR[e[0]]).forEach(([n,x,z,a,t,l,q])=>{const m=POSTOS[MESAR[n]];pega(n,x,z,a,so(q),l,p=>m.some(u=>Math.hypot(u[0]-p.kx,u[1]-p.kz)<.35))});
+ v.filter(e=>!MESAR[e[0]]&&![14,16,39].includes(e[0])).forEach(([n,x,z,a,t,l,q])=>pega(n,x,z,a,so(q),l))}
+const pcMalhas=[0,1].map(a=>{const v=PCS.filter(p=>p.n==a),f=(g,m,pai,nome)=>{const o=new T.InstancedMesh(g,m,v.length);v.forEach((p,i)=>o.setMatrixAt(i,em(p.x,a*H,p.z,p.r)));o.frustumCulled=false;o.name=nome;o.userData={n:a,pcs:v};pai.add(o);return o};
+ const gab=f(bx(.18,.38,.38,0,.2,0),mk('#1b2023',.45,{metalness:.3}),G[gr(a)],'pc');gab.castShadow=true;f(junta([bx(.17,.36,.006,0,.2,.192)]),mk('#30383b',.35),G[gr(a)],'pc');f(bx(.03,.012,.006,0,.34,.197),new T.MeshBasicMaterial({color:'#19e0a0'}),G[gr(a)],'pc');
+ return{gab,brilho:f(bx(.19,.39,.39,0,.2,0),new T.MeshLambertMaterial({color:'#ffffff'}),cenaI,'pcx')}});
+
+function corPC(fio){const c=new T.Color();for(const m of pcMalhas){m.brilho.userData.pcs.forEach((p,i)=>m.brilho.setColorAt(i,c.set(fio==null?'#2c9a80':p.fio==fio?'#ffffff':'#16302b')));m.brilho.instanceColor.needsUpdate=true}}
+corPC();
 const INST={rede:[],wifi:[],cftv:[],elet:[],ded:[],calha:[]},METROS={};
 const qtd=q=>{const m=/^(\d+)(?: \+ (\d+))?/.exec(q);return m?+m[1]+(+m[2]||0):1};
 const compr=p=>{let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1],p[i][2]-p[i-1][2]);return s};
 {let k=0;const L={rede:[[],[]],wifi:[[],[]],cftv:[[],[]]},off=()=>{const i=k++;return[((i%12)-5.5)*.0075,(Math.floor(i/12)%6)*.0075]};
  REDE.forEach(([n,x,z,a,t,l,q])=>{const w=t=='ap'?'wifi':'rede',b=rotaRede(n,x,z,a,t,l),c=t=='ap'?1:qtd(q),pos=POSTOS[MESAR[n]];METROS[n]=[b,c];
-  for(let i=0;i<c;i++){const p=b.slice();if(pos){const u=pos[i%pos.length],f=p[p.length-1],y=a*H+.69;if(n==22||n==45){p.push([f[0],y,f[2]]);p.push([f[0]-.05,y,2.15-(n==45?.3:0)]);p.push([u[0],y,n==45?1.85:2.15],[u[0],y,u[1]],[u[0],a*H+.76,u[1]])}else p.push([u[0],y,f[2]],[u[0],y,u[1]],[u[0],a*H+.76,u[1]])}L[w][a].push({p,r:.0035,cor:CORC[w],off:off(),id:n})}});
+  // um cabo por computador; as reservas terminam na caixa
+  const meus=PCS.filter(p=>p.ponto==n);
+  for(let i=0;i<c;i++){const p=b.slice(),pc=meus[i];if(pc){const f=p[p.length-1],baixa=t=='dados'&&!pos,y=baixa?f[1]:a*H+.69;if(n==22||n==45){const m=n==45?1.85:2.15;p.push([f[0],y,f[2]],[f[0]-.05,y,m],[pc.bx,y,m])}else{if(Math.abs(f[1]-y)>.02)p.push([f[0],y,f[2]]);p.push([pc.bx,y,f[2]])}p.push([pc.bx,y,pc.bz],[pc.bx,a*H+.3,pc.bz],[pc.x,a*H+.3,pc.z]);pc.metros=compr(p)*1.1+3}
+   L[w][a].push({p:p.filter((q,k)=>!k||Math.hypot(q[0]-p[k-1][0],q[1]-p[k-1][1],q[2]-p[k-1][2])>.005),r:.0035,cor:CORC[w],off:off(),id:pc?pc.fio:c>1?n+(i+1)*.01:n})}});
  CAM.forEach(([n,x,z])=>{if(n==6)x=9.66;const p=rotaRede(100+n,x,z,0,'cam');if(n==6)p.push([9.66,2.98,16.42]);METROS[100+n]=[p,1];L.cftv[0].push({p,r:.0035,cor:CORC.cftv,off:off(),id:100+n})});
  for(const w in L)L[w].forEach((v,a)=>{if(v.length){const m=tubos(v,{min:.75});m.userData.n=a;cenaI.add(m);INST[w].push(m)}});
+ pcMalhas.forEach(m=>INST.rede.push(m.brilho));
  const E={elet:[[],[]],ded:[[],[]]};let j=0;ELET.forEach(([n,x,z,a,t,l,q])=>{const w=t=='ar'||t=='ded'?'ded':'elet',b=rotaElet(n,x,z,a,t),i=j++,o=[((i%8)-3.5)*.02,(Math.floor(i/8)%3)*.02],pos=POSTOS[MESAE[n]];METROS[200+n]=[b,1];E[w][a].push({p:b,r:.009,cor:CORC[w],off:o,id:200+n});
   if(pos){const f=b[b.length-1],y=a*H+.7;pos.forEach(u=>E[w][a].push({p:[f,[f[0],y,f[2]],[u[0],y,n==25?2.15:n==54?1.85:f[2]],[u[0],y,u[1]],[u[0],a*H+.76,u[1]]],r:.006,cor:CORC[w],off:[0,.012],id:200+n}))}});
  for(const w in E)E[w].forEach((v,a)=>{if(v.length){const m=tubos(v,{min:1});m.userData.n=a;cenaI.add(m);INST[w].push(m)}});

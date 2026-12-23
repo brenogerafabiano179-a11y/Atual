@@ -19,6 +19,10 @@ Abra o `index.html` no navegador. É preciso internet, porque a biblioteca Three
 
 As medidas estão em metros: `x` vai da esquerda para a direita e `z` dos fundos para a frente.
 
+## Computadores e cabos
+
+São 82 postos com computador, cada um com o seu cabo de rede até o rack. Com a camada de rede ligada, clique num computador para destacar só o cabo dele.
+
 ## Limites do modelo
 
 As alturas são estimadas, porque a planta só mostra o prédio visto de cima. Cores internas, laterais e fundos são sugestão. A lista completa está em "Sobre o modelo", dentro da página.
