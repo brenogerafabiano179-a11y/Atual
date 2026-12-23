@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova sede da Atual Sistemas em 3D</title>
+<meta name="claude:search" content="Passeio virtual 3D pela nova sede da Atual Sistemas, montado sobre a planta e o projeto de rede R02. A pessoa caminha pelo térreo e pelo 2º andar em primeira pessoa, segue um passeio guiado ou gira a maquete. Mostra também os pontos de rede, as câmeras e as tomadas do projeto. Tour virtual, planta 3D, walkthrough.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--papel:#f6f8f7;--tinta:#14302a;--suave:#4c635c;--verde:#00a985;--verdeE:#007a61;--linha:#d3dedA}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#a9c6cf;color:var(--tinta);font:16px/1.5 Inter,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+h1,h2,h3,.tit{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0;font-weight:600;text-wrap:balance}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;border-radius:8px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+[hidden]{display:none!important}
+.painel{background:var(--papel);border-radius:12px;box-shadow:0 6px 24px rgba(10,30,25,.2)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#c:active{cursor:grabbing}
+#fade{position:fixed;inset:0;background:var(--tinta);opacity:0;pointer-events:none;transition:opacity .28s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="Vista 3D da nova sede. Use W, A, S e D ou as setas para andar e arraste para olhar em volta."></canvas>
+<div id="rotulos" hidden></div><div id="fade"></div>
+
+<style>
+#abre{position:fixed;left:0;top:0;bottom:0;width:min(440px,100%);background:var(--papel);padding:clamp(24px,5vh,56px) clamp(22px,4vw,44px);display:flex;flex-direction:column;gap:18px;overflow:auto;z-index:20;transition:transform .7s cubic-bezier(.7,0,.2,1)}
+#abre.sai{transform:translateX(-102%)}
+#abre img{width:104px;height:auto}#abre h1{font-size:clamp(34px,4.4vw,46px);letter-spacing:-.02em;margin-top:auto}
+#abre p{margin:0;color:var(--suave);max-width:36ch}
+#abre .b{display:grid;gap:10px;margin-top:6px}
+.cheio{background:var(--verdeE);color:#fff;font-weight:600;padding:12px 18px}.cheio:hover{background:#00664f}
+.vazado{box-shadow:inset 0 0 0 1.5px var(--tinta);font-weight:600;padding:12px 18px}.vazado:hover{background:#e4ece9}
+#carga{height:4px;background:var(--linha);border-radius:2px;overflow:hidden}#carga i{display:block;height:100%;width:8%;background:var(--verde);transition:width .4s}
+#abre small{color:var(--suave);font-size:13.5px;margin-top:auto}
+@media(max-width:700px){#abre{top:auto;width:100%;max-height:72%;border-radius:18px 18px 0 0;gap:12px;padding:22px 20px}#abre.sai{transform:translateY(102%)}#abre h1{margin-top:4px;font-size:32px}#abre img{width:72px}#abre .b{grid-template-columns:1fr 1fr}#abre .b .cheio{grid-column:1/-1}}
+</style>
+<section id="abre"><img id="logo" alt="Atual">
+<h1>Nova sede da Atual Sistemas</h1>
+<p>Entre no prédio antes de ele ficar pronto. São dois pavimentos e 776,80 m², montados em 3D sobre a planta de layout e o projeto de rede R02.</p>
+<div id="carga" role="progressbar" aria-label="Montando o prédio"><i></i></div>
+<div class="b" id="bts" hidden><button class="cheio" data-ini="tour">Começar o passeio guiado</button><button class="vazado" data-ini="andar">Explorar andando</button><button class="vazado" data-ini="maquete">Ver a maquete</button></div>
+<small id="notaIni">Paredes, vidros, portas e móveis seguem a planta. A fachada segue os renders. Alturas de móveis e cores internas são sugestão.</small></section>
+
+<style>
+#topo{position:fixed;left:16px;top:16px;display:flex;gap:12px;align-items:center;padding:10px 16px 10px 12px;z-index:5;max-width:calc(100% - 200px)}
+#topo img{width:40px}#sala{font-size:18px}#topo span{display:block;font-size:13.5px;color:var(--suave)}
+#dir{position:fixed;right:16px;top:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:6}
+.seg{display:flex;padding:4px;gap:2px}.seg button{padding:6px 14px;font-weight:500;font-size:15px}.seg button:hover{background:#e4ece9}.seg [aria-pressed=true],.seg [aria-pressed=true]:hover{background:var(--tinta);color:#fff}
+#modos{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:6}
+#cam{padding:8px;display:grid;gap:2px;width:236px}
+#cam button{display:flex;gap:10px;align-items:center;padding:6px 10px;text-align:left;font-size:15px;font-weight:500;width:100%}#cam button:hover{background:#e4ece9}
+#cam i{width:22px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--suave);flex:none;display:grid;place-items:center}
+#cam [aria-pressed=true] i{background:var(--cor);box-shadow:none}#cam [aria-pressed=true] i::after{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
+#mapaB{position:fixed;left:16px;bottom:16px;z-index:5;padding:10px;width:300px}
+#mapaB canvas{display:block;width:100%;cursor:pointer;border-radius:4px}
+#mapaB .l{display:flex;justify-content:space-between;align-items:center;margin-top:4px}#mapaB .l button{font-size:14px;font-weight:600;padding:0 8px;white-space:nowrap;color:var(--verdeE)}#mapaB .l span{font-size:13.5px;color:var(--suave);padding-left:2px}
+#dica{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:4;background:rgba(20,48,42,.88);color:#fff;border-radius:8px;padding:8px 14px;font-size:14.5px;text-align:center;transition:opacity .5s;pointer-events:none;width:max-content;max-width:min(560px,92vw)}
+#legenda{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:min(620px,calc(100vw - 640px));min-width:430px;z-index:6;padding:16px 18px 12px}
+#legenda h2{font-size:22px}#legenda p{margin:6px 0 10px;font-size:15.5px;color:#2f4a43}
+#legenda .l{display:flex;align-items:center;gap:6px}#legenda .l button{padding:0 14px;font-weight:600;font-size:14.5px}#legenda .l button:hover{background:#e4ece9}#legenda .l span{margin-left:auto;font-size:14px;color:var(--suave);font-variant-numeric:tabular-nums}
+#barra{height:3px;background:var(--linha);margin:0 0 6px;border-radius:2px;overflow:hidden}#barra i{display:block;height:100%;width:0;background:var(--verde)}
+#ficha{position:fixed;right:16px;bottom:16px;width:300px;z-index:7;padding:16px 18px}
+#ficha h3{font-size:19px;padding-right:34px}#ficha dl{margin:10px 0 0;display:grid;gap:8px;font-size:14.5px}#ficha dt{color:var(--suave);font-size:13.5px}#ficha dd{margin:0}
+#ficha .x{position:absolute;right:6px;top:6px;width:44px;font-size:22px}#ficha .cheio{margin-top:12px;width:100%;font-size:15px}
+#andares{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:5}
+#rotulos{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+#rotulos button{position:absolute;left:0;top:0;min-height:30px;padding:3px 9px;border-radius:6px;background:var(--papel);font-size:13px;font-weight:600;pointer-events:auto;white-space:nowrap;box-shadow:0 2px 8px rgba(10,30,25,.25)}#rotulos button:hover{background:var(--verdeE);color:#fff}
+#lista,#sobre{position:fixed;inset:0;margin:auto;width:min(680px,calc(100% - 32px));height:fit-content;max-height:min(620px,calc(100% - 32px));overflow:auto;z-index:30;padding:22px 24px}
+#lista h2,#sobre h2{font-size:26px;padding-right:44px}#lista h3{font-size:17px;margin:16px 0 6px}#lista div{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 8px}
+#lista div button{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;padding:6px 10px;background:#e9f0ed;font-size:14.5px;font-weight:500}#lista div button:hover{background:var(--verdeE);color:#fff}
+#sobre h3{font-size:17px;margin:16px 0 4px}#sobre p,#sobre ul{margin:0;font-size:15.5px}#sobre ul{padding-left:20px}#sobre li{margin:3px 0}
+.x2{position:absolute;right:10px;top:10px;width:44px;font-size:24px}
+#visor{position:fixed;inset:0;z-index:8;pointer-events:none;color:#fff;padding:20px;text-shadow:0 1px 4px #000}#visor b{font:600 20px "Space Grotesk",sans-serif;display:block}#visor button{pointer-events:auto;position:absolute;left:50%;bottom:24px;transform:translateX(-50%);text-shadow:none}
+#visor::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 160px rgba(0,0,0,.55)}#visor>*{position:relative}#visor button{position:absolute}
+#joy{position:fixed;left:22px;bottom:92px;width:124px;height:124px;border-radius:50%;background:rgba(246,248,247,.42);z-index:6;touch-action:none;display:none}#joy i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:var(--papel);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.toque #joy.on{display:block}
+#abMapa,#abCam{display:none}
+@media(max-width:1100px){#legenda{width:calc(100vw - 340px);min-width:0;left:auto;right:16px;transform:none}}
+@media(max-width:820px){
+ #topo{left:10px;top:10px;padding:8px 12px 8px 8px;max-width:calc(100% - 130px)}#topo img{width:32px}#sala{font-size:16px}#topo span{display:none}
+ #dir{right:10px;top:10px}#abMapa,#abCam{display:block;padding:0 14px;font-weight:600;font-size:14.5px}#dir>#cam:not(.ab),#mapaB:not(.ab){display:none}
+ #cam{width:220px}#mapaB{left:10px;right:10px;width:auto;bottom:74px;z-index:9}#modos{bottom:12px;width:calc(100% - 20px);justify-content:stretch}#modos button{flex:1;padding:6px 4px;font-size:14.5px}
+ #legenda{left:10px;right:10px;width:auto;bottom:76px;padding:12px 14px 6px}#legenda h2{font-size:19px}#legenda p{font-size:15px;line-height:1.42}#ficha{left:10px;right:10px;width:auto;bottom:76px}#andares{top:66px}#andares button{padding:6px 10px;font-size:14px;white-space:nowrap}#rotulos button{font-size:13px;padding:2px 6px}
+}
+</style>
+<div id="hud" hidden>
+<div id="topo" class="painel"><img id="logo2" alt=""><div><div id="sala" class="tit">Frente do prédio</div><span id="salaS"></span></div></div>
+<div id="dir"><button id="abCam" class="painel" aria-expanded="false">Camadas</button>
+<div id="cam" class="painel"><button id="bLuz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg><span id="luzT">Luz: manhã</span></button>
+<button data-cam="rede" aria-pressed="false" style="--cor:#00a985"><i></i>Pontos de rede</button><button data-cam="cabo" aria-pressed="false" style="--cor:#14302a"><i></i>Caminho dos cabos</button><button data-cam="wifi" aria-pressed="false" style="--cor:#1d62cc"><i></i>Cobertura do Wi-Fi</button><button data-cam="cftv" aria-pressed="false" style="--cor:#c62a2a"><i></i>Câmeras</button><button data-cam="elet" aria-pressed="false" style="--cor:#d88a00"><i></i>Tomadas elétricas</button><button id="bSobre"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.01"/></svg>Sobre o modelo</button></div>
+<button id="abMapa" class="painel" aria-expanded="false">Mapa</button></div>
+<div id="andares" class="seg painel" hidden role="group" aria-label="Pavimento visível"><button data-and="0" aria-pressed="false">Térreo</button><button data-and="1" aria-pressed="true">2º andar</button><button data-and="2" aria-pressed="false">Prédio inteiro</button></div>
+<div id="mapaB" class="painel"><canvas id="mapa" width="564" height="372" aria-label="Mapa do andar. Clique para ir até um ponto."></canvas><div class="l"><span id="mapaT">Térreo</span><button id="mapaA">Ver 2º andar</button><button id="bLista">Lista de salas</button></div></div>
+<div id="dica"></div>
+<div id="legenda" class="painel" hidden aria-live="polite"><div id="barra"><i></i></div><h2 id="legT"></h2><p id="legP"></p><div class="l"><button id="tAnt">Anterior</button><button id="tPau">Pausar</button><button id="tPro">Próximo</button><span id="legN"></span></div></div>
+<aside id="ficha" class="painel" hidden><button class="x" aria-label="Fechar">×</button><h3></h3><dl></dl><button class="cheio" hidden>Ver por esta câmera</button></aside>
+<div id="modos" class="seg painel" role="group" aria-label="Modo"><button data-modo="tour" aria-pressed="false">Passeio guiado</button><button data-modo="andar" aria-pressed="false">Andar</button><button data-modo="maquete" aria-pressed="false">Maquete</button></div>
+<div id="joy" aria-hidden="true"><i></i></div>
+<div id="visor" hidden><b></b><span></span><button class="cheio">Sair da câmera</button></div>
+<div id="lista" class="painel" role="dialog" aria-label="Ir para uma sala" hidden><button class="x2" aria-label="Fechar">×</button><h2>Para onde vamos?</h2><h3>Térreo</h3><div id="l0"></div><h3>2º andar</h3><div id="l1"></div></div>
+<div id="sobre" class="painel" role="dialog" aria-label="Sobre o modelo" hidden><button class="x2" aria-label="Fechar">×</button><h2>Sobre o modelo</h2>
+<h3>O que vem do projeto</h3><ul><li>Paredes, vidros, portas, pilares, escadas, arquibancada e móveis, na posição e no tamanho em planta da prancha 01 (arq. Will Mendes, ABR/2026). O modelo foi sobreposto ao desenho para conferir.</li><li>Pontos de rede, access points, câmeras, TVs, ares e tomadas das folhas 1, 2 e 3 da revisão R02.</li><li>A montagem dos racks, unidade por unidade.</li><li>A fachada, o pátio e o paisagismo da frente seguem os dois renders do projeto. A largura de cada parte foi ajustada às aberturas da planta.</li></ul>
+<h3>O que a planta não define</h3><ul><li>Alturas: a planta é vista de cima. Usei o piso a piso de 3,20 m e o forro a 2,70 m do projeto. Peitoris, móveis e platibanda são estimados.</li><li>Cores e pisos internos, luminárias, laterais, fundos e rua são sugestão. As alturas da fachada foram medidas nos renders, com erro possível de uns 30 cm.</li><li>Os renders mostram a entrada fechada por chapa. Aqui ela abre em duas folhas quando você se aproxima, mas o sistema de abertura não está definido.</li><li>A câmera 6 do projeto cai atrás da perna do pórtico. No 3D, ela foi para a face da frente do pórtico.</li><li>As impressoras não têm móvel na planta: estão junto dos pontos da folha de rede. A da Migração ficou ao lado das cadeiras de espera, que ocupam o lugar do ponto 11.</li><li>O auditório mostra o painel de LED, uma das duas opções. A outra é o projetor.</li><li>Direção do sol, caminho dos cabos e raio do Wi-Fi são aproximados.</li></ul>
+<h3>Como navegar</h3><p>No computador: W, A, S, D ou setas para andar, Shift para ir mais rápido, arraste para olhar. Clique no chão para ir até lá. No celular: controle à esquerda para andar e arraste a tela para olhar.</p></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script src="logo.js"></script><script src="dados.js"></script>
+<script>document.getElementById('logo').src=document.getElementById('logo2').src=LOGO_SRC;
+{const passo=(p,src)=>new Promise((ok,no)=>{document.querySelector('#carga i').style.width=p+'%';setTimeout(()=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.body.append(s)},60)});
+const falha=()=>{document.getElementById('carga').hidden=true;document.getElementById('notaIni').textContent='Não foi possível montar o 3D neste navegador. Recarregue a página ou abra num navegador com aceleração gráfica (WebGL) ligada.'};
+(async()=>{if(!window.THREE)return falha();try{await Promise.race([document.fonts.load('600 40px "Space Grotesk"'),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+try{await passo(35,'mundo.js');await passo(75,'app.js');if(!window.PRONTO)falha()}catch(e){falha()}})()}</script>
+</body></html>
