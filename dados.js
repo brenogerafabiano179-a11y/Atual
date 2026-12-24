@@ -118,3 +118,27 @@ const TOUR=[
  {t:'Desenvolvimento',p:[20.7,3.4,1],o:[27,1.4,1],x:'A maior sala do 2º andar, com 42 m²: três ilhas de quatro postos e uma mesa em L, junto à fachada de vidro dos fundos.'},
  {t:'Diretorias',p:[25.1,12.75,1],o:[28.9,13.9,1],x:'São três salas com divisórias de vidro, ligadas por um estar com vista para o salão. Esta é a Diretoria 01, a maior, com 13,8 m². Fim do passeio: agora explore no seu ritmo.'}
 ];
+// Área que cada access point atende, segundo a seção 8.2 do projeto. Mesma cor no ponto, no cabo e no piso
+const ZONA={
+ 34:{cor:'#3d9bff',por:1,sw:1,nome:'Salão',at:'Salão (lado norte), Help Desk e Service. O sinal também chega em parte ao Refeitório',r:[[5.5,4.3,25.6,5.8],[13.2,5.8,24.55,11.2]]},
+ 35:{cor:'#b07cff',sw:2,nome:'Auditório',at:'Auditório, Recepção e Entrada',r:[[.15,6.85,6.45,14.85],[6.45,5.8,13.2,14.85]]},
+ 36:{cor:'#2fd08a',sw:3,nome:'Homologação',at:'Homologação, TI e Reunião',r:[[14.95,.15,18.9,4.15],[19.05,.15,21.05,4.15],[21.2,.15,29.85,4.15]]},
+ 37:{cor:'#ff9d3d',sw:4,nome:'MKT',at:'MKT / Comercial, Atendimento, Certificado e Depósito. Também ajuda a Migração',r:[[24.7,6.95,29.85,8.95],[24.7,9.1,29.85,12.6],[26.1,12.75,29.85,14.85],[26.05,5.7,29.85,6.8]]},
+ 56:{cor:'#3d9bff',sw:5,nome:'Treinamento',at:'Reunião / Treinamento, com até 12 notebooks e celulares em turma',r:[[.15,.15,8.8,4.15]]},
+ 57:{cor:'#b07cff',sw:6,nome:'Circulação',at:'PSI, DP, Financeiro e mezanino. Também ajuda o vazio do salão',r:[[8.95,.15,11.45,4.15],[11.6,.15,14.1,4.15],[14.25,.15,19.2,4.15],[.15,4.3,25.55,5.75]]},
+ 58:{cor:'#2fd08a',sw:7,nome:'Desenvolvimento',at:'Desenvolvimento e escada 02',r:[[19.35,.15,29.85,4.15],[25.65,4.3,29.85,6.8]]},
+ 59:{cor:'#ff9d3d',sw:8,nome:'Diretorias',at:'Diretorias 01, 02 e 03 e WC do 2º andar',r:[[25.7,6.95,29.85,9.45],[25.7,9.6,29.85,12.05],[24.55,12.2,29.85,14.85],[23.05,13.05,24.4,14.85],[23.05,5.8,25.55,12.05]]}};
+const ZONA_MEDIR=[13.2,11.2,24.55,14.85],ZONA_SEM=[[5.5,.15,14.8,4.15],[5.35,-4.1,15,0]];
+// Capítulos do guia de instalações
+const GUIA={
+ geral:{t:'Como funciona',liga:['rede','wifi','cftv','elet','ded'],passos:[
+  ['A internet chega na TI','São 4 links de internet. Se um cair, os outros assumem sozinhos.','rack'],
+  ['O firewall protege','Todo o tráfego passa por ele antes de entrar na rede. Fica no Rack 01.','rack'],
+  ['Os switches distribuem','O switch central liga, a 10 Gbps, os servidores e os outros switches: 4 para os andares e 1 só para as câmeras.','rack'],
+  ['Cada ponto tem o seu cabo','São 140 cabos, todos saindo da TI. No térreo vão pelo forro ou por dentro do piso. Para o 2º andar, sobem pela parede da TI.','rede'],
+  ['O cabo chega ao equipamento','Computador, TV, impressora, Wi-Fi ou câmera. O Wi-Fi e as câmeras recebem até a energia pelo cabo de rede.','wifi'],
+  ['A energia vem de dois quadros','QD-1, no depósito da escada 02, atende o térreo. QD-2, ao lado da mesma escada, atende o 2º andar.','elet']]},
+ rede:{t:'Rede',liga:['rede'],x:'Todo cabo começa no Rack 01, na sala de TI, e vai direto até um ponto, sem emenda. São 116 cabos para computadores, reservas, TVs, impressoras e controle de acesso.',leg:[['#0f5f4b','Caixa no piso'],['#00a985','Tomada na parede'],['#7f3fa0','TV'],['#d88000','Impressora'],['#c62a2a','Ponto eletrônico e leitor facial']]},
+ wifi:{t:'Wi-Fi',liga:['wifi','zonas'],bt:[['zonas','Área atendida'],['alcwifi','Raio estimado'],['wifi','Cabos']],x:'São 8 roteadores (access points), 4 em cada andar. A cor do piso mostra quem atende cada sala. Um só cabo leva rede e energia até cada um.',leg:[['h1','Migração: atendida de longe, medir o sinal depois da obra'],['h2','Refeitório e área livre: sem Wi-Fi próprio, por decisão do projeto']],nota:'O projeto não diz quem atende os WCs do térreo, por isso ficam sem cor.'},
+ cftv:{t:'Câmeras',liga:['cftv','alccam'],bt:[['alccam','Área vista'],['cftv','Cabos']],x:'São 16 câmeras: 4 no salão, 4 na frente, 4 nos fundos e 4 nas laterais. Nenhuma fica dentro das salas. Um só cabo leva a energia e traz a imagem, gravada por 30 dias no Rack 02.',leg:[['#c62a2a','Área interna'],['#1d62cc','Frente'],['#d88000','Fundos'],['#7a35a5','Laterais']]},
+ elet:{t:'Energia',liga:['elet','ded'],bt:[['elet','Tomadas'],['ded','Ar e dedicados']],x:'São 179 tomadas, cada uma marcada em amarelo, e 23 circuitos só para ar-condicionado e equipamentos pesados. Cada mesa tem 1 tomada para o no-break. As mesas em L têm 3.',leg:[['#0f5f4b','Vem do piso até a mesa'],['#1d62cc','Parede, a 0,35 m'],['#7f3fa0','TV, a 1,60 m'],['#d88000','Pia e bancada, a 1,10 m'],['#744a26','Ar-condicionado'],['#c62a2a','Circuito dedicado'],['#c72f83','Área externa']]}};

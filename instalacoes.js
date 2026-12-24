@@ -88,7 +88,7 @@ const compr=p=>{let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][
   // um cabo por computador; as reservas terminam na caixa
   const meus=PCS.filter(p=>p.ponto==n);
   for(let i=0;i<c;i++){const p=b.slice(),pc=meus[i];if(pc){const f=p[p.length-1],baixa=t=='dados'&&!pos,y=baixa?f[1]:a*H+.69;if(n==22||n==45){const m=n==45?1.85:2.15;p.push([f[0],y,f[2]],[f[0]-.05,y,m],[pc.bx,y,m])}else{if(Math.abs(f[1]-y)>.02)p.push([f[0],y,f[2]]);p.push([pc.bx,y,f[2]])}p.push([pc.bx,y,pc.bz],[pc.bx,a*H+.3,pc.bz],[pc.x,a*H+.3,pc.z]);pc.metros=compr(p)*1.1+3}
-   L[w][a].push({p:p.filter((q,k)=>!k||Math.hypot(q[0]-p[k-1][0],q[1]-p[k-1][1],q[2]-p[k-1][2])>.005),r:.0035,cor:CORC[w],off:off(),id:pc?pc.fio:c>1?n+(i+1)*.01:n})}});
+   L[w][a].push({p:p.filter((q,k)=>!k||Math.hypot(q[0]-p[k-1][0],q[1]-p[k-1][1],q[2]-p[k-1][2])>.005),r:.0035,cor:t=='ap'?ZONA[n].cor:CORC[w],off:off(),id:pc?pc.fio:c>1?n+(i+1)*.01:n})}});
  CAM.forEach(([n,x,z])=>{if(n==6)x=9.66;const p=rotaRede(100+n,x,z,0,'cam');if(n==6)p.push([9.66,2.98,16.42]);METROS[100+n]=[p,1];L.cftv[0].push({p,r:.0035,cor:CORC.cftv,off:off(),id:100+n})});
  for(const w in L)L[w].forEach((v,a)=>{if(v.length){const m=tubos(v,{min:.75});m.userData.n=a;cenaI.add(m);INST[w].push(m)}});
  pcMalhas.forEach(m=>INST.rede.push(m.brilho));
@@ -104,10 +104,24 @@ const compr=p=>{let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][
  du2=[[[20.35,4.62],[13.8,4.62],[13.8,2.15]],[[15,4.62],[15,1.4]],[[20.35,4.62],[28.35,4.62],[28.35,1.4]],[[22.95,4.62],[22.95,1.4]],[[25.65,4.62],[25.65,1.4]],[[24.75,11.3],[28.5,11.3]],[[24.75,13.7],[28.5,13.7]]].map(p=>D(p.map(q=>[q[0],G2,q[1]]),.016,1));
  [du,du2].forEach((v,a)=>{const m=tubos(v,{min:1.6,op:.28,pulso:0,lados:8});m.userData.n=a;m.renderOrder=1;cenaI.add(m);INST.calha.push(m)})}
 
+// ---- caminho do cabo em palavras, lido do próprio traçado
+function caminhoTexto(p,el){const r=[el?(p[0][1]>H?'QD-2':'QD-1'):'Rack 01'],add=t=>{if(r[r.length-1]!=t)r.push(t)},e=(a,b)=>Math.abs(a-b)<.09;
+ for(let i=1;i<p.length;i++){const A=p[i-1],B=p[i],l=Math.hypot(B[0]-A[0],B[2]-A[2]),y=B[1];if(!el&&A[1]<3&&B[1]>3.1)add('sobe pela parede da TI');else if(l>.25&&e(A[1],B[1])){if(e(y,TETO)||e(y,TETOE))add(el?'forro do térreo':'eletrocalha no forro do térreo');else if(e(y,H+TETO)||e(y,H+TETOE))add(el?'forro do 2º andar':'eletrocalha no forro do 2º andar');else if(e(y,PISO)||e(y,H+PISO))add('por dentro do piso')}}
+ const a=p[p.length-2],b=p[p.length-1],n=b[1]>H-.05?1:0,h=(b[1]-n*H);return{t:r.join(' → '),h}}
+/* cada tomada, uma por uma: TOMADAS (energia) e SAIDAS (rede) */
+const TOMADAS=[],SAIDAS=[];
 /* tomadas e caixas de verdade nas paredes, nos pisos e nos quadros */
 {const pl=[],cp=[],led=[];const parede=(n,x,z)=>{for(let r=.06;r<.45;r+=.04)for(const [i,j] of [[0,-1],[0,1],[-1,0],[1,0]])if(opaco(n,x+i*r,z+j*r)||(x+i*r<.15||x+i*r>29.85||z+j*r<.15||z+j*r>14.85)&&!(z<0||z>15)){let k=r;while(k>0&&(opaco(n,x+i*k,z+j*k)||x+i*k<.15||x+i*k>29.85||z+j*k<.15||z+j*k>14.85))k-=.01;return[x+i*k,z+j*k,Math.atan2(-i,-j)]}return null};
- const poe=(n,x,z,a,t,cor,h,des)=>{if(t=='piso'){cp.push([x+des*.18,a*H+.006,z,0,a]);led.push([x+des*.18,a*H+.014,z,0,a,cor,.05,.004,.05]);return}const w=parede(a,x,z);if(!w)return;const [X,Z,r]=w,s=Math.sin(r),c=Math.cos(r);const X1=X+c*des*.09,Z1=Z-s*des*.09;pl.push([X1+s*.004,a*H+h,Z1+c*.004,r,a]);led.push([X1+s*.011,a*H+h,Z1+c*.011,r,a,cor,.03,.022,.006])};
- REDE.forEach(([n,x,z,a,t])=>{if(t!='ap'&&t!='pe')poe(a,x,z,a,t,CORC.rede,t=='tv'?1.28:.35,1)});ELET.forEach(([n,x,z,a,t])=>{if(t!='ext'&&n!=15)poe(a,x,z,a,t,t=='ar'||t=='ded'?CORC.ded:CORC.elet,{par:.35,pia:1.1,tv:1.28,ar:2.2,ded:n==21?2.2:n==38?1.1:.35}[t],-1)});
+ const poe=(n,x,z,a,t,cor,h,des)=>{if(t=='piso'){cp.push([x+des*.18,a*H+.006,z,0,a]);if(des>0)SAIDAS.push([x+.18,.05,z,0,a]);led.push([x+des*.18,a*H+.014,z,0,a,cor,.05,.004,.05]);return}const w=parede(a,x,z);if(!w)return;const [X,Z,r]=w,s=Math.sin(r),c=Math.cos(r);const X1=X+c*des*.09,Z1=Z-s*des*.09;pl.push([X1+s*.004,a*H+h,Z1+c*.004,r,a]);led.push([X1+s*.011,a*H+h,Z1+c*.011,r,a,cor,.03,.022,.006])};
+ const vezes=(q,f)=>{for(let i=0;i<q;i++)f(i)},junto=(lista,a,x,z,h,q,s0,r0=null)=>{const w=parede(a,x,z)||[x,z,0],s=Math.sin(w[2]),c=Math.cos(w[2]);vezes(q,i=>{const d=s0*(.09+i*.1);lista.push([w[0]+c*d+s*.012,h,w[1]-s*d+c*.012,w[2],a])})};
+ REDE.forEach(([n,x,z,a,t,l,q])=>{if(t!='ap'&&t!='pe'){const k=t=='piso'?1:Math.min(2,qtd(q));vezes(k,i=>poe(a,x,z,a,t,CORC.rede,t=='tv'?1.28:.35,1+i*1.1));if(t!='piso')junto(SAIDAS,a,x,z,t=='tv'?1.28:.35,k,1)}});ELET.forEach(([n,x,z,a,t])=>{if(t!='ext'&&n!=15)poe(a,x,z,a,t,t=='ar'||t=='ded'?CORC.ded:CORC.elet,{par:.35,pia:1.1,tv:1.28,ar:2.2,ded:n==21?2.2:n==38?1.1:.35}[t],-1)});
+ const mesaT=[];ELET.forEach(([n,x,z,a,t,l,q])=>{const m=/^(\d+) tomada/.exec(q);if(!m)return;const k=+m[1],pos=POSTOS[MESAE[n]];
+  if(pos){if(pos.length!=k)console.warn('tomadas',n,pos.length,k);pos.slice(0,k).forEach(u=>{TOMADAS.push([u[0],.79,u[1],0,a,n]);mesaT.push([u[0],a*H+.785,u[1],0,a])})}
+  else if(t=='piso')vezes(k,i=>{const X=x+(i-(k-1)/2)*.16;TOMADAS.push([X,.79,z,0,a,n]);mesaT.push([X,a*H+.785,z,0,a])});
+  else{const h={par:.35,pia:1.1,tv:1.28,ext:.35,ded:n==15?TOPO-.7:n==38?1.1:.35}[t],i0=TOMADAS.length;if(t=='ext'||n==15)vezes(k,i=>TOMADAS.push([x+i*.12,h,t=='ext'?-.06:z,0,a]));else junto(TOMADAS,a,x,z,h,k,-1);for(let i=i0;i<TOMADAS.length;i++){const o=TOMADAS[i];o[5]=n;if(i>i0||t=='ext'||n==15)pl.push([o[0],a*H+h,o[2],t=='ext'?Math.PI:o[3],a])}}});
+ inst(new T.BoxGeometry(.11,.05,.06),mk('#eef0ee',.4),mesaT);
+ // brilho de cada ponto, visível no raio-X
+ [[TOMADAS,CORC.elet,'elet'],[SAIDAS,'#7dffe0','rede']].forEach(([v,cor,w])=>[0,1].forEach(a=>{const u=v.filter(o=>o[4]==a),m=new T.InstancedMesh(new T.BoxGeometry(.1,.13,.07),new T.MeshLambertMaterial({color:cor,emissive:cor,emissiveIntensity:.35}),u.length);u.forEach((o,i)=>m.setMatrixAt(i,em(o[0],a*H+o[1],o[2],o[3])));m.frustumCulled=false;m.userData.n=a;cenaI.add(m);INST[w].push(m)}));
  inst(new T.BoxGeometry(.078,.118,.008),mk('#fbfbf8',.35),pl);inst(new T.BoxGeometry(.24,.012,.24),M.metal,cp);
  for(const n of [0,1]){const v=led.filter(l=>l[4]==n),m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial(),v.length);v.forEach((l,i)=>{m.setMatrixAt(i,em(l[0],l[1],l[2],l[3]).scale(new T.Vector3(l[6],l[7],l[8])));m.setColorAt(i,new T.Color(l[5]))});m.frustumCulled=false;G[gr(n)].add(m)}
  // quadros de energia com etiqueta

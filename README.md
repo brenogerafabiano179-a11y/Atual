@@ -23,6 +23,18 @@ As medidas estão em metros: `x` vai da esquerda para a direita e `z` dos fundos
 
 São 82 postos com computador, cada um com o seu cabo de rede até o rack. Com a camada de rede ligada, clique num computador para destacar só o cabo dele.
 
+## Guia das instalações
+
+O botão "Instalações" abre um guia com cinco partes:
+
+- **Geral**: como a internet, a rede e a energia funcionam, em seis passos.
+- **Rede**: de onde sai cada cabo e por onde ele passa.
+- **Wi-Fi**: quais salas cada roteador atende, com uma cor para cada um.
+- **Câmeras**: o que cada câmera vê.
+- **Energia**: onde fica cada uma das 179 tomadas e os 23 circuitos dedicados.
+
+Dá para procurar por sala, clicar num ponto para seguir o cabo até a origem e usar "Ver no local" para ir até ele.
+
 ## Limites do modelo
 
 As alturas são estimadas, porque a planta só mostra o prédio visto de cima. Cores internas, laterais e fundos são sugestão. A lista completa está em "Sobre o modelo", dentro da página.
