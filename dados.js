@@ -108,7 +108,7 @@ const TOUR=[
  {t:'Salão de operações',p:[13,11.2,0],o:[19.5,8.5,1],x:'Help Desk, Service e Migração lado a lado: três bancadas de 10 postos, duas mesas em L e uma ilha de quatro. A rede e a energia sobem pelo piso.'},
  {t:'Atendimento e MKT',p:[24.2,9.6,0],o:[28.6,9.4,1],x:'O Atendimento tem quatro postos com divisórias. O MKT / Comercial tem uma ilha de quatro e uma mesa em L, separados por um pano de vidro.'},
  {t:'Homologação',p:[22.3,3.5,0],o:[28,1.9,1],x:'34,60 m², com bancada de 10 postos e mesa em L. São 15 enlaces de rede, contando a TV, a impressora e o Wi-Fi.'},
- {t:'TI: o coração da rede',p:[20.5,3.2,0],o:[20.1,.5,1.05],x:'Tudo sai daqui: 140 enlaces, 3 km de cabo Cat6, racks de 48U e 24U e 4 links de internet. O cabo mais longo tem 44,7 m, metade do limite da norma.'},
+ {t:'TI: o coração da rede',p:[20.6,3.8,0],o:[19.95,1.7,1.05],x:'É aqui que o Breno cuida da tecnologia da empresa. Tudo sai daqui: 140 enlaces, 3 km de cabo Cat6, racks de 48U e 24U e 4 links de internet. O cabo mais longo tem 44,7 m, metade do limite da norma.'},
  {t:'Sala de reunião',p:[15.5,3.6,0],o:[18.4,1.8,1],x:'Mesa para seis, TV na parede e divisória de vidro para o salão.'},
  {t:'Refeitório',p:[7.3,2.2,0],o:[13,2,1],x:'34 m², cinco mesas, bancada, fogão e geladeira. A porta de correr abre para a área livre.'},
  {t:'Área livre',p:[12.6,-3,0],o:[8,-.8,1.2],x:'38,45 m² nos fundos do prédio, sob a cobertura desenhada na planta e acompanhados por duas câmeras.'},

@@ -199,6 +199,7 @@ function abreGuia(k){if(modo!='maquete')muda('maquete');const novo=!guia;guia=k;
  listaGuia();$('#gRola').scrollTop=0;porAndar(k=='geral'?2:k=='cftv'?0:andarM==2?0:andarM);if(novo)verDe(false);if(k=='wifi')verDe(true);else if(k!='geral'&&!novo&&orb.ph2<.2)verDe(true);else verDe(false);geralCam();if(uni.uRX.value)visivelGrupos();else raioX(1);dica(k=='geral'?'A luz que corre no cabo mostra o sentido: sai da origem e vai até o ponto.':'Clique num item da lista ou num número da maquete para ver de onde vem o cabo.')}
 $('#gBusca').oninput=listaGuia;$$('[data-cap]').forEach(b=>b.onclick=()=>abreGuia(b.dataset.cap));$('#gCima').onclick=()=>verDe($('#gCima').getAttribute('aria-pressed')!='true');$('#gTudo').onclick=()=>{if(guia=='busca')guia='geral';solta1();visivelGrupos();geralCam()};
 $('#bInst').onclick=()=>abreGuia('geral');
+$('#bGente').onclick=()=>{const v=!GENTE.ligado;GENTE.liga(v);$('#bGente').setAttribute('aria-pressed',v);if(v&&uni.uRX.value)dica('As pessoas voltam a aparecer quando o Raio-X é desligado.')};
 $('#bLuz').onclick=()=>porHora((hora+1)%3);
 const fecha=()=>{$('#lista').hidden=$('#sobre').hidden=true};$$('.x2').forEach(b=>b.onclick=fecha);$('#bSobre').onclick=()=>{fecha();$('#sobre').hidden=false;$('#sobre .x2').focus()};$('#bLista').onclick=()=>{fecha();$('#lista').hidden=false;$('#lista .x2').focus();$('#mapaB').classList.remove('ab')};
 $('#abCam').onclick=e=>{const a=$('#cam').classList.toggle('ab');e.currentTarget.setAttribute('aria-expanded',a);$('#mapaB').classList.remove('ab')};$('#abMapa').onclick=e=>{const a=$('#mapaB').classList.toggle('ab');e.currentTarget.setAttribute('aria-expanded',a);$('#cam').classList.remove('ab')};
@@ -234,7 +235,7 @@ function quadro(dt,t){
   eu.ay=altura(eu.x,eu.z,eu.ay);eu.y+=(eu.ay-eu.y)*(1-Math.exp(-dt*11));cam.position.set(eu.x,eu.y+OLHO,eu.z);cam.rotation.set(eu.pit,eu.yaw,0);setFov(cam.aspect<1?78:66)}
  if(trans){trans.t+=dt*1000;let k=Math.min(1,trans.t/trans.ms);k=k*k*(3-2*k);cam.position.lerpVectors(trans.p,v1.copy(cam.position),k);q1.copy(cam.quaternion);cam.quaternion.slerpQuaternions(trans.q,q1,k);if(k>=1)trans=null}
  {const p=cam.position,al=modo=='maquete'||modo=='inicio'?0:Math.max(0,Math.min(1,(4.6-Math.hypot(p.x-7.9,p.z-15))/1.4))*(p.y<3?1:0);let mudou=false;for(const f of folhasPorta){const v=f.rotation.y,n=v+(al*1.5*f.userData.l-v)*(1-Math.exp(-dt*3.2));if(Math.abs(n-v)>.0008){f.rotation.y=n;mudou=true}}if(mudou){tSomb+=dt;if(tSomb>.12){tSomb=0;R.shadowMap.needsUpdate=true}}else if(tSomb){tSomb=0;R.shadowMap.needsUpdate=true}}
- cam.updateMatrixWorld();ceu.position.copy(cam.position);
+ cam.updateMatrixWorld();GENTE.quadro(dt,t,cam,modo);ceu.position.copy(cam.position);
  if(anel.visible){anel.material.opacity-=dt*(caminho?0:2.5);anel.scale.setScalar(1+Math.sin(t*6)*.08);if(anel.material.opacity<=0)anel.visible=false}
  uT.uPx.value=2*Math.tan(cam.fov*Math.PI/360)/innerHeight;uT.uTempo.value=calmo?0:t;
  if(ativo.alcwifi)for(const o of CAMADAS.alcwifi)if(o.userData.onda){const k=calmo?1:(t*.28+o.userData.onda[1])%1;o.scale.set(k,1,k);o.material.opacity=.7*(1-k)}
