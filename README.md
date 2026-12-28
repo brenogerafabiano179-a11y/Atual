@@ -15,6 +15,7 @@ Abra o `index.html` no navegador. É preciso internet, porque a biblioteca Three
 | `mundo.js` | Construção do prédio, móveis, fachada e iluminação |
 | `instalacoes.js` | Cabos de rede, câmeras e energia, eletrocalhas, tomadas e quadros |
 | `pessoas.js` | Funcionários ilustrativos: postura, caminhada, reuniões e idas ao refeitório e à TI |
+| `nomes.js` | Opcional e fora do repositório: lista com o nome e a mesa de cada um. Sem ele, as pessoas são fictícias |
 | `app.js` | Navegação, passeio guiado, maquete, mapa e camadas |
 | `logo.js` | Logo da Atual embutida |
 

@@ -24,8 +24,7 @@ const SALAS=[
  {id:'deposito1',nome:'Depósito (escada 01)',n:0,r:[.15,6.85,6.3,8.2],area:'sob a arquibancada',uso:'Embaixo da escada 01 e da arquibancada',pts:'Sem ponto de rede',ir:[5.8,7.3,1.5,7.6]},
  {id:'livre',nome:'Área livre',n:0,r:[5.35,-4.1,15,0],area:'38,45 m²',uso:'Área externa coberta nos fundos, ligada ao Refeitório',pts:'Sem Wi-Fi; 4 tomadas externas',ir:[12.8,-3.2,7,-1.2]},
  {id:'treinamento',nome:'Reunião / Treinamento',n:1,r:[.15,.15,8.8,4.15],area:'34,65 m²',uso:'Bancada de 12 lugares e armário',pts:'1 dado, 1 reserva, TV e Wi-Fi 7 (U7 Pro) para as turmas',ir:[8,3.4,1,1.6]},
- {id:'psi',nome:'PSI',n:1,r:[8.95,.15,11.45,4.15],area:'10,00 m²',uso:'1 mesa em L',pts:'1 ponto de dados',ir:[11,3.4,9.6,1.4]},
- {id:'dp',nome:'DP',n:1,r:[11.6,.15,14.1,4.15],area:'10,00 m²',uso:'1 mesa em L, paredes de vidro',pts:'1 ponto de dados em caixa de piso',ir:[12.1,3.5,13.6,1.4]},
+ {id:'dp',nome:'DP',n:1,r:[8.95,.15,14.1,4.15],area:'cerca de 20 m²',uso:'2 mesas em L',pts:'2 pontos de dados, um deles em caixa de piso',ir:[11,3.4,11.6,1.4]},
  {id:'financeiro',nome:'Financeiro',n:1,r:[14.25,.15,19.2,4.15],area:'19,75 m²',uso:'Ilha de 4 postos e 1 mesa em L',pts:'5 dados, 1 reserva, TV e impressora',ir:[15,3.6,18.4,1.3]},
  {id:'dev',nome:'Desenvolvimento',n:1,r:[19.35,.15,29.85,4.15],area:'42,00 m²',uso:'3 ilhas de 4 postos e 1 mesa em L',pts:'13 dados, 3 reservas, TV, impressora e Wi-Fi U6+',ir:[20.6,3.5,27.5,1.3]},
  {id:'dir3',nome:'Diretoria 03',n:1,r:[25.7,6.95,29.85,9.45],area:'10,4 m² (medido)',uso:'1 mesa em L e armário',pts:'1 dado e 1 reserva',ir:[26.5,8.9,29,7.6]},
@@ -49,8 +48,8 @@ const REDE=[
 [34,12,4.4,0,'ap','Salão, lado norte: parede, 3 m','UniFi U7 Pro'],[35,6,14.75,0,'ap','Salão, auditório: parede, 3 m','UniFi U7 Pro'],
 [36,25.5,3,0,'ap','Homologação: forro','UniFi U6+'],[37,27.3,9.7,0,'ap','MKT: forro','UniFi U6+'],
 [60,10,14.75,0,'pe','Entrada: ponto eletrônico (dentro)','1'],[61,9.15,15.3,0,'pe','Entrada: leitor facial (fora)','1'],
-[38,.25,1.3,1,'tv','Treinamento: TV','1'],[39,.25,2.2,1,'dados','Treinamento: instrutor','1 + 1 reserva'],[41,9.05,2.15,1,'dados','PSI: 1 posto','1'],
-[42,13.8,2.15,1,'piso','DP: 1 posto','1'],[43,15,1.4,1,'piso','Financeiro: mesa em L','1'],[44,19.1,1.1,1,'tv','Financeiro: TV','1'],
+[38,.25,1.3,1,'tv','Treinamento: TV','1'],[39,.25,2.2,1,'dados','Treinamento: instrutor','1 + 1 reserva'],[41,9.05,2.15,1,'dados','DP: posto 1','1'],
+[42,13.8,2.15,1,'piso','DP: posto 2','1'],[43,15,1.4,1,'piso','Financeiro: mesa em L','1'],[44,19.1,1.1,1,'tv','Financeiro: TV','1'],
 [45,19.1,2,1,'dados','Financeiro: ilha','4 + 1 reserva'],[46,19.1,3.3,1,'imp','Financeiro: impressora','1'],[47,19.45,1.3,1,'dados','Desenvolvimento: mesa em L','1'],
 [48,22.95,1.4,1,'piso','Desenvolvimento: ilha 1','4 + 1 reserva'],[49,25.65,1.4,1,'piso','Desenvolvimento: ilha 2','4 + 1 reserva'],[50,28.35,1.4,1,'piso','Desenvolvimento: ilha 3','4 + 1 reserva'],
 [51,19.45,2.3,1,'tv','Desenvolvimento: TV','1'],[52,29.1,4.05,1,'imp','Desenvolvimento: impressora','1'],[53,28.5,7.05,1,'dados','Diretoria 03','1 + 1 reserva'],
@@ -83,11 +82,11 @@ const ELET_PX=[
 [82,466,460,'ar','Salão: ar 1, piso-teto','1 circuito'],[83,70,790,'ar','Salão: ar 2, piso-teto (auditório)','1 circuito'],[84,608,882,'ar','Salão: ar 3, piso-teto','1 circuito'],[85,935,882,'ar','Salão: ar 4, piso-teto','1 circuito'],
 [86,466,882,'par','Entrada: ponto eletrônico e leitor facial','2 tomadas'],[87,350,278,'ext','Área livre: parede, lado esquerdo','2 tomadas'],[88,643,278,'ext','Área livre: parede, lado direito','2 tomadas']];
 const ELET_PX2=[
-[46,212,1064,'piso','Treinamento: 12 mesas, 1 por mesa','12 tomadas'],[47,70,1028,'tv','Treinamento: TV','2 tomadas'],[48,70,993,'par','Treinamento: instrutor','2 tomadas'],[50,424,1064,'par','PSI: mesa em L','3 tomadas'],
-[51,619,1064,'piso','DP: mesa em L','3 tomadas'],[52,668,1033,'piso','Financeiro: mesa em L','3 tomadas'],[53,836,1021,'tv','Financeiro: TV','2 tomadas'],[54,836,1057,'par','Financeiro: ilha','4 tomadas'],[55,836,1109,'par','Financeiro: impressora','2 tomadas'],
+[46,212,1064,'piso','Treinamento: 12 mesas, 1 por mesa','12 tomadas'],[47,70,1028,'tv','Treinamento: TV','2 tomadas'],[48,70,993,'par','Treinamento: instrutor','2 tomadas'],[50,424,1064,'par','DP: mesa em L 1','3 tomadas'],
+[51,619,1064,'piso','DP: mesa em L 2','3 tomadas'],[52,668,1033,'piso','Financeiro: mesa em L','3 tomadas'],[53,836,1021,'tv','Financeiro: TV','2 tomadas'],[54,836,1057,'par','Financeiro: ilha','4 tomadas'],[55,836,1109,'par','Financeiro: impressora','2 tomadas'],
 [56,848,1028,'par','Desenvolvimento: mesa em L','3 tomadas'],[57,990,1033,'piso','Desenvolvimento: ilha 1','4 tomadas'],[58,1099,1033,'piso','Desenvolvimento: ilha 2','4 tomadas'],[59,1208,1033,'piso','Desenvolvimento: ilha 3','4 tomadas'],
 [60,848,1069,'tv','Desenvolvimento: TV','2 tomadas'],[61,1239,1138,'par','Desenvolvimento: impressora','2 tomadas'],[62,1214,1262,'par','Diretoria 03: mesa em L','3 tomadas'],[63,1214,1433,'piso','Diretoria 02: mesa em L','3 tomadas'],[64,1214,1531,'piso','Diretoria 01: mesa em L','3 tomadas'],
-[65,1045,1519,'pia','WC do 2º andar: lavatório','1 tomada'],[66,1049,1472,'par','Circulação: limpeza','2 tomadas'],[74,182,986,'ar','Treinamento: ar','1 circuito'],[75,424,1109,'ar','PSI: ar','1 circuito'],[76,583,986,'ar','DP: ar acima da janela','1 circuito'],
+[65,1045,1519,'pia','WC do 2º andar: lavatório','1 tomada'],[66,1049,1472,'par','Circulação: limpeza','2 tomadas'],[74,182,986,'ar','Treinamento: ar','1 circuito'],[75,424,1109,'ar','DP: ar 1','1 circuito'],[76,583,986,'ar','DP: ar 2, acima da janela','1 circuito'],
 [77,836,988,'ar','Financeiro: ar','1 circuito'],[78,1266,1077,'ar','Desenvolvimento: ar','1 circuito'],[79,1133,1262,'ar','Diretoria 03: ar','1 circuito'],[80,1266,1397,'ar','Diretoria 02: ar acima da janela','1 circuito'],[81,1060,1523,'ar','Diretoria 01: ar','1 circuito'],
 [90,235,986,'par','Treinamento: parede dos fundos','2 tomadas'],[91,70,1118,'par','Treinamento: parede lateral','2 tomadas']];
 const ELET=[...ELET_PX.map(p=>[p[0],(p[1]-61)/40.5,(p[2]-284)/40.5,0,p[3],p[4],p[5]]),...ELET_PX2.map(p=>[p[0],(p[1]-61)/40.5,(p[2]-977)/40.5,1,p[3],p[4],p[5]])];
@@ -125,7 +124,7 @@ const ZONA={
  36:{cor:'#2fd08a',sw:3,nome:'Homologação',at:'Homologação, TI e Reunião',r:[[14.95,.15,18.9,4.15],[19.05,.15,21.05,4.15],[21.2,.15,29.85,4.15]]},
  37:{cor:'#ff9d3d',sw:4,nome:'MKT',at:'MKT / Comercial, Atendimento, Certificado e Depósito. Também ajuda a Migração',r:[[24.7,6.95,29.85,8.95],[24.7,9.1,29.85,12.6],[26.1,12.75,29.85,14.85],[26.05,5.7,29.85,6.8]]},
  56:{cor:'#3d9bff',sw:5,nome:'Treinamento',at:'Reunião / Treinamento, com até 12 notebooks e celulares em turma',r:[[.15,.15,8.8,4.15]]},
- 57:{cor:'#b07cff',sw:6,nome:'Circulação',at:'PSI, DP, Financeiro e mezanino. Também ajuda o vazio do salão',r:[[8.95,.15,11.45,4.15],[11.6,.15,14.1,4.15],[14.25,.15,19.2,4.15],[.15,4.3,25.55,5.75]]},
+ 57:{cor:'#b07cff',sw:6,nome:'Circulação',at:'DP, Financeiro e mezanino. Também ajuda o vazio do salão',r:[[8.95,.15,14.1,4.15],[14.25,.15,19.2,4.15],[.15,4.3,25.55,5.75]]},
  58:{cor:'#2fd08a',sw:7,nome:'Desenvolvimento',at:'Desenvolvimento e escada 02',r:[[19.35,.15,29.85,4.15],[25.65,4.3,29.85,6.8]]},
  59:{cor:'#ff9d3d',sw:8,nome:'Diretorias',at:'Diretorias 01, 02 e 03 e WC do 2º andar',r:[[25.7,6.95,29.85,9.45],[25.7,9.6,29.85,12.05],[24.55,12.2,29.85,14.85],[23.05,13.05,24.4,14.85],[23.05,5.8,25.55,12.05]]}};
 const ZONA_MEDIR=[13.2,11.2,24.55,14.85],ZONA_SEM=[[5.5,.15,14.8,4.15],[5.35,-4.1,15,0]];

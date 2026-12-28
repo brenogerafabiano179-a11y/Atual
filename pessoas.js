@@ -1,7 +1,8 @@
 // Pessoas: cada posto com computador ganha alguém trabalhando. Algumas levantam para reunião, café ou falar com a TI.
-// Todas são fictícias e geradas por código, menos o posto da TI, que tem nome.
+// Com o arquivo nomes.js, só aparece quem está na lista, no próprio lugar. Sem ele, as pessoas são fictícias.
+// A aparência é sempre genérica: não representa como cada um é.
 const GENTE=(()=>{
-const NOME_TI='Breno',calmo=matchMedia('(prefers-reduced-motion:reduce)').matches,toque=matchMedia('(pointer:coarse)').matches;
+const EQ=typeof EQUIPE=='undefined'?null:EQUIPE,calmo=matchMedia('(prefers-reduced-motion:reduce)').matches,toque=matchMedia('(pointer:coarse)').matches;
 let sem=90210;const rd=()=>(sem=(sem*16807)%2147483647)/2147483647,um=v=>v[Math.floor(rd()*v.length)];
 /* ---------- formas ---------- */
 function loft(an,k=14){const P=[],I=[],U=[];an.forEach(([y,a,b,x=0,z=0])=>{for(let i=0;i<k;i++){const w=i/k*6.28319;P.push(x+Math.cos(w)*a,y,z+Math.sin(w)*b);U.push(0,0)}});for(let j=0;j<an.length-1;j++)for(let i=0;i<k;i++){const a=j*k+i,b=j*k+(i+1)%k,c=a+k,d=b+k;I.push(a,c,b,b,c,d)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g}
@@ -37,22 +38,22 @@ const PELE=['#f0c8a8','#e3b08a','#cf9468','#b07648','#8a5733','#64402a'],CAB=['#
 const cor=c=>new T.Color(c);
 const vaga=(x,z,r,n,alvo)=>({x,z,h:r+Math.PI,n,...alvo});
 const pessoas=[];
-PCS.forEach((pc,i)=>{let c=null,d=.95;for(const q of cadeiras){if(q[4]!=pc.n||Math.cos(q[3]-pc.r)<.8)continue;const e=Math.hypot(q[0]-pc.kx,q[2]-pc.kz);if(e<d){d=e;c=q}}if(!c)return;
- const ti=pc.ponto==18,s=pc.local||'',dir=/Diretoria/.test(s),fem=!ti&&rd()<.45,h=c[3]+Math.PI,dx=pc.kx-c[0],dz=pc.kz-c[2],lx=Math.cos(h)*dx-Math.sin(h)*dz,lz=Math.sin(h)*dx+Math.cos(h)*dz;
- pessoas.push({ti,setor:s.split(':')[0],fem,casa:{...vaga(c[0],c[2],c[3],pc.n),tec:[lx,lz]},f:rd()*50,esc:ti?1.02:fem?.94+rd()*.06:.98+rd()*.07,
-  pele:cor(ti?'#e3b08a':um(PELE)),cab:cor(ti?'#1d1410':rd()<.1?'#8d8c88':um(CAB)),calca:cor(ti?'#23272b':um(CALCA)),blusa:cor(ti?'#0b8a6c':dir?um(SOCIAL):um(CAMISA)),manga:dir||rd()<.2,sap:cor(um(['#15171a','#2c211a','#e8e8e6'])),
-  estilo:ti?'curto':fem?(rd()<.65?'longo':'coque'):rd()<.9?'curto':null,barba:!ti&&!fem&&rd()<.4,fone:!ti&&/Help|Service|Migra|Atendimento/.test(s)&&rd()<.75,cracha:!dir,faz:rd()})});
+PCS.forEach((pc,i)=>{const eq=EQ&&EQ.find(e=>e[1]==pc.ponto&&(e[2]<0||e[2]==pc.i));if(EQ&&!eq)return;let c=null,d=.95;for(const q of cadeiras){if(q[4]!=pc.n||Math.cos(q[3]-pc.r)<.8)continue;const e=Math.hypot(q[0]-pc.kx,q[2]-pc.kz);if(e<d){d=e;c=q}}if(!c)return;
+ const ti=pc.ponto==18,s=pc.local||'',dir=/Diretoria/.test(s),fem=eq?!!eq[4]:!ti&&rd()<.45,h=c[3]+Math.PI,dx=pc.kx-c[0],dz=pc.kz-c[2],lx=Math.cos(h)*dx-Math.sin(h)*dz,lz=Math.sin(h)*dx+Math.cos(h)*dz;
+ pessoas.push({ti,nome:eq?eq[0]:ti?'TI':'',funcao:eq?eq[5]:'',setor:eq?eq[3]:s.split(':')[0],fixo:/mesa em L|posto/.test(s)&&!/postos/.test(s)||dir||(eq&&eq[3]=='Migração'),fem,casa:{...vaga(c[0],c[2],c[3],pc.n),tec:[lx,lz]},f:rd()*50,esc:ti?1.02:fem?.94+rd()*.06:.98+rd()*.07,
+  pele:cor(ti?'#e3b08a':um(eq?['#dcae8a','#d3a27d','#c99870']:PELE)),cab:cor(ti?'#1d1410':eq?um(CAB.slice(0,4)):rd()<.1?'#8d8c88':um(CAB)),calca:cor(ti?'#23272b':um(CALCA)),blusa:cor(ti?'#0b8a6c':dir?um(SOCIAL):um(CAMISA)),manga:dir||rd()<.2,sap:cor(um(['#15171a','#2c211a','#e8e8e6'])),
+  estilo:ti?'curto':fem?(rd()<.65?'longo':'coque'):eq||rd()<.9?'curto':null,barba:!eq&&!ti&&!fem&&rd()<.4,fone:!ti&&/Help|Service|Migra|Atendimento/.test(s)&&!(eq&&!/Suporte|Service|Migra/.test(eq[3]))&&rd()<.75,cracha:!dir,faz:rd()})});
 // deixa alguns lugares vazios, como num dia normal, mas nenhum setor fica sem gente
-{const q={};pessoas.forEach(p=>q[p.setor]=(q[p.setor]||0)+1);for(let i=pessoas.length-1;i>=0;i--){const p=pessoas[i];if(!p.ti&&q[p.setor]>=9&&i%9==4){q[p.setor]--;pessoas.splice(i,1)}}}
+if(!EQ){const q={};pessoas.forEach(p=>q[p.setor]=(q[p.setor]||0)+1);for(let i=pessoas.length-1;i>=0;i--){const p=pessoas[i];if(!p.ti&&q[p.setor]>=9&&i%9==4){q[p.setor]--;pessoas.splice(i,1)}}}
 /* ---------- quem levanta, para onde e quando (segundos) ---------- */
-const de=(s,k,pula=0)=>pessoas.filter(p=>p.setor==s&&!p.ag).slice(pula,pula+k),agenda=(ps,lug,ini,dur,per,tipo)=>ps.forEach((p,i)=>{const l=lug[i];if(l)p.ag={dest:l,ini:ini+i*2.4,dur,per,tipo}});
+const de=(s,k,pula=0)=>pessoas.filter(p=>p.setor==s&&!p.ag&&!(EQ&&p.fixo)).slice(pula,pula+k),agenda=(ps,lug,ini,dur,per,tipo)=>ps.forEach((p,i)=>{const l=lug[i];if(l)p.ag={dest:l,ini:ini+i*2.4,dur,per,tipo}});
 const R=(x,z,r)=>vaga(x,z,r,0,{olha:[17.65,2.25],mesa:1}),TR=(x,z,r)=>vaga(x,z,r,1,{olha:[.3,1.6],mesa:1});
-const gA=[...de('Help Desk',1,2),...de('Service',1,3),...de('Migração',1,4),...de('MKT',1,1),...de('Homologação',1,3)];
+const gA=EQ?[...de('Suporte',2,3),...de('Service Desk',1,1),...de('Comercial',1,1),...de('Homologação',1,2)]:[...de('Help Desk',1,2),...de('Service',1,3),...de('Migração',1,4),...de('MKT',1,1),...de('Homologação',1,3)];
 agenda(gA,[R(17.67,1.47,Math.PI),R(16.77,3.03,0),R(17.67,3.03,0),R(16.77,1.47,Math.PI),R(18.57,3.03,0)],14,75,170,'reuniao');
-const gB=[...de('Desenvolvimento',3,2),...de('Financeiro',1,1),...de('Help Desk',1,5),...de('Service',1,6)];
+const gB=EQ?[...de('Desenvolvimento',3,1),...de('Financeiro',1,1),...de('Suporte',2,6)]:[...de('Desenvolvimento',3,2),...de('Financeiro',1,1),...de('Help Desk',1,5),...de('Service',1,6)];
 agenda(gB,[TR(1.89,1.2,Math.PI),TR(3.09,1.2,Math.PI),TR(1.93,3.1,0),TR(3.13,3.1,0),TR(4.29,1.2,Math.PI),TR(4.33,3.1,0)],0,60,190,'reuniao');gB.forEach(p=>p.ja=1);
 const BQ=(x,z,q)=>vaga(x,z,q*Math.PI/2,0,{olha:[x-q*1.2,z],mesa:1,cafe:1});
-agenda(de('Migração',2,2),[BQ(9.56,3.25,-1),BQ(10.85,3.25,1)],34,45,150,'cafe');agenda(de('Homologação',1,1),[BQ(7.66,3.82,-1)],0,38,140,'cafe');
+agenda(EQ?[...de('Suporte',1,0),...de('Comercial',1,0)]:de('Migração',2,2),[BQ(9.56,3.25,-1),BQ(10.85,3.25,1)],34,45,150,'cafe');agenda(de('Homologação',1,1),[BQ(7.66,3.82,-1)],0,38,140,'cafe');
 agenda(de('Desenvolvimento',1,1),[{x:20.72,z:1.95,h:Math.atan2(20.05-20.72,2.71-1.95),n:0,empe:1,olha:[20.05,2.71]}],48,26,160,'ti');
 const breno=pessoas.find(p=>p.ti);
 for(const p of pessoas){p.lugar=p.casa;p.x=p.casa.x;p.z=p.casa.z;p.y=p.casa.n*H;p.h=p.casa.h;p.k=0;p.est='fica';p.fase=0;p.vel=0;if(p.ag)p.prox=p.ag.ini;if(p.ja){p.lugar=p.ag.dest;p.x=p.lugar.x;p.z=p.lugar.z;p.h=p.lugar.h;p.y=p.lugar.n*H;p.fora=1;p.prox=p.ag.dur+pessoas.indexOf(p)*.05}}
@@ -116,14 +117,14 @@ function desenhaP(p,t,det){const o=pose(p,t);ES=p.k<1?1+(p.esc-1)*p.k:p.esc;cons
   const cp=p.k*p.vel*Math.max(0,-Math.sin(p.fase+i*Math.PI))*.5;mA.makeRotationFromEuler(eul.set(cp,p.h+sx*.09,0)).setPosition(z[0],z[1],z[2]);por('sapato',mA,p.sap)}
  if(p.k>.3){mA.makeTranslation(p.x,(p.ay??p.y)+.012,p.z);por('sombra',mA,PRETO)}}
 const v3=new T.Vector3(),fr=new T.Frustum(),pm=new T.Matrix4(),esf=new T.Sphere(new T.Vector3(),1.1);
-/* ---------- etiqueta da TI ---------- */
-const tag=(()=>{const c=document.createElement('canvas');c.width=420;c.height=104;const g=c.getContext('2d');g.fillStyle='#14302a';g.beginPath();g.roundRect(4,4,412,78,20);g.fill();g.beginPath();g.moveTo(192,80);g.lineTo(228,80);g.lineTo(210,102);g.fill();g.fillStyle='#19c79f';g.beginPath();g.arc(46,43,12,0,7);g.fill();g.fillStyle='#fff';g.font='700 42px "Space Grotesk",sans-serif';g.textBaseline='middle';g.fillText(NOME_TI,74,45);const w=g.measureText(NOME_TI).width;g.fillStyle='#9fe3d1';g.font='600 34px "Space Grotesk",sans-serif';g.fillText('TI da Atual',90+w,46);const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:m,transparent:true,fog:false,toneMapped:false}));s.scale.set(.62,.154,1);s.renderOrder=8;s.visible=false;cena.add(s);return s})();
+/* ---------- nomes ---------- */
+const tags=pessoas.filter(p=>p.nome).map(p=>{const c=document.createElement('canvas'),g=c.getContext('2d'),F='700 46px "Space Grotesk",sans-serif';g.font=F;const w=Math.ceil(g.measureText(p.nome).width)+52;c.width=w;c.height=86;g.font=F;g.fillStyle='#14302a';g.beginPath();g.roundRect(3,3,w-6,66,18);g.fill();g.beginPath();g.moveTo(w/2-13,68);g.lineTo(w/2+13,68);g.lineTo(w/2,84);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.textAlign='center';g.fillText(p.nome,w/2,38);const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:m,transparent:true,fog:false,toneMapped:false}));s.userData={p,asp:w/86};s.renderOrder=8;s.visible=false;cena.add(s);return s});
 let ligado=true,par=0;
-function quadro(dt,t,cam,modo){const ver=ligado&&!uni.uRX.value;if(!ver){if(pecas.tronco.count||tag.visible){for(const k in pecas)pecas[k].count=0;tag.visible=false}return}
+function quadro(dt,t,cam,modo){const ver=ligado&&!uni.uRX.value;if(!ver){if(pecas.tronco.count){for(const k in pecas)pecas[k].count=0;for(const s of tags)s.visible=false}return}
  relogio+=dt;fila=0;for(const p of pessoas)move(p,dt);visita=pessoas.some(p=>p.ag&&p.ag.tipo=='ti'&&p.lugar==p.ag.dest&&p.est=='fica');
  if(toque&&(par^=1))return;
  for(const k in pecas)pecas[k].count=0;fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse.copy(cam.matrixWorld).invert()));
  for(const p of pessoas){if(p.y>1.6&&!G.sup.visible)continue;esf.center.set(p.x,p.y+.9,p.z);if(!fr.intersectsSphere(esf))continue;const d=Math.hypot(cam.position.x-p.x,cam.position.z-p.z);if(modo!='maquete'&&modo!='inicio'&&d<.5&&Math.abs(cam.position.y-p.y-1.2)<1)continue;desenhaP(p,t,cam.position.distanceTo(esf.center)<11)}
  for(const k in pecas){const o=pecas[k];o.visible=o.count>0;o.instanceMatrix.needsUpdate=true;o.instanceColor.needsUpdate=true}
- if(breno){tag.position.set(breno.x,breno.y+1.62,breno.z);const d=cam.position.distanceTo(tag.position);tag.visible=modo!='inicio'&&d<(modo=='maquete'?60:15);const e=modo=='maquete'?Math.max(1,d*.075):Math.max(.8,Math.min(1.7,d*.28));tag.scale.set(.62*e,.154*e,1);tag.position.y+=.08*(e-1);tag.material.depthTest=modo!='maquete'}}
-return{quadro,pessoas,get ligado(){return ligado},liga(v){ligado=v},breno,relogio:()=>relogio}})();
+ const mq=modo=='maquete';for(const s of tags){const p=s.userData.p;if(modo=='inicio'||(p.y>1.6&&!G.sup.visible)){s.visible=false;continue}s.position.set(p.x,p.y+(1.42+.42*p.k)*(1+(p.esc-1)*.8),p.z);const d=cam.position.distanceTo(s.position);s.visible=d<(mq?26:modo=='cam'?18:13)&&d>.7;const e=mq?d*.0145:Math.max(.085,Math.min(.2,d*.034));s.scale.set(e*s.userData.asp,e,1);s.position.y+=e*.5;s.material.depthTest=!mq}}
+return{quadro,pessoas,tags,get ligado(){return ligado},liga(v){ligado=v},breno,relogio:()=>relogio}})();
