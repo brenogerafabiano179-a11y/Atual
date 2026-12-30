@@ -37,6 +37,12 @@ O botão "Instalações" abre um guia com cinco partes:
 
 Dá para procurar por sala, clicar num ponto para seguir o cabo até a origem e usar "Ver no local" para ir até ele.
 
+## Versão editável
+
+A pasta `editor` tem outra navegação, em que dá para mover, girar, mudar o tamanho, pintar, acrescentar e apagar paredes, vidros, portas, móveis, computadores, pontos de rede, Wi-Fi, câmeras e tomadas, além de mudar salas, equipe, cores e textos. Ela não altera a navegação original.
+
+Para usar, sirva a pasta (`python -m http.server`) e abra `editor/index.html`. Fora do Claude, as mudanças ficam salvas só no navegador. Escadas, lajes, luminárias e a estrutura da fachada mudam de cor, mas não de lugar.
+
 ## Limites do modelo
 
 As alturas são estimadas, porque a planta só mostra o prédio visto de cima. Cores internas, laterais e fundos são sugestão. A lista completa está em "Sobre o modelo", dentro da página.
